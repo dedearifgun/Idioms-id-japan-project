@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login Admin — Flowbite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                DEFAULT: '#1f2937',
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="icon" href="https://flowbite.com/docs/images/logo.svg" />
+  </head>
+  <body class="bg-gray-50 min-h-screen flex items-center justify-center">
+    <div class="w-full max-w-md">
+      <div class="bg-white shadow rounded-lg p-6">
+        <div class="mb-6 text-center">
+          <h1 class="text-xl font-semibold text-gray-800">Login Admin</h1>
+          <p class="text-sm text-gray-500">Gunakan kredensial admin untuk masuk.</p>
+        </div>
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="identifier" class="block mb-2 text-sm font-medium text-gray-700">Email atau Username</label>
+            <input id="identifier" type="text" required class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5" placeholder="admin@example.com" />
+          </div>
+          <div>
+            <label for="password" class="block mb-2 text-sm font-medium text-gray-700">Password</label>
+            <input id="password" type="password" required class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5" placeholder="••••••••" />
+          </div>
+          <button type="submit" class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Masuk</button>
+          <p id="status" class="mt-2 text-sm text-red-600"></p>
+        </form>
+      </div>
+      <p class="text-center text-xs text-gray-500 mt-3">Template berbasis Tailwind CSS & Flowbite</p>
+    </div>
+
+    <script>
+      async function login(identifier, password) {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || 'Login gagal');
+        if (!data.user || data.user.role !== 'admin') throw new Error('Akun bukan admin');
+        return data;
+      }
+
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const status = document.getElementById('status');
+        status.textContent = '';
+        const identifier = document.getElementById('identifier').value.trim();
+        const password = document.getElementById('password').value.trim();
+        try {
+          const { token, user } = await login(identifier, password);
+          localStorage.setItem('token', token);
+          localStorage.setItem('user', JSON.stringify(user));
+          location.href = '/admin';
+        } catch (err) {
+          status.textContent = err.message || String(err);
+        }
+      });
+    </script>
+    <script src="https://unpkg.com/flowbite@2.5.2/dist/flowbite.min.js"></script>
+  </body>
+</html>

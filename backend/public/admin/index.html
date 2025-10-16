@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard — Flowbite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: { DEFAULT: '#1f2937' },
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="icon" href="https://flowbite.com/docs/images/logo.svg" />
+  </head>
+  <body class="bg-gray-50">
+    <!-- Topbar -->
+    <nav class="bg-white border-b border-gray-200 fixed w-full z-30 top-0 left-0">
+      <div class="px-3 py-3 lg:px-5 lg:pl-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center justify-start">
+            <button id="sidebarToggle" class="inline-flex items-center p-2 text-sm text-gray-500 rounded-lg sm:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200">
+              <span class="sr-only">Open sidebar</span>
+              <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M2 4.75A.75.75 0 0 1 2.75 4h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 4.75zm0 4.5A.75.75 0 0 1 2.75 8.5h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75zm0 4.5a.75.75 0 0 1 .75-.75h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75z" clip-rule="evenodd"></path></svg>
+            </button>
+            <a href="#" class="flex ml-2 md:mr-24">
+              <span class="self-center text-xl font-semibold whitespace-nowrap">Idioms Admin</span>
+            </a>
+          </div>
+          <div class="flex items-center">
+            <div class="mr-3 text-sm text-gray-700" id="userInfo">Memuat…</div>
+            <button id="btnLogout" class="px-3 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700">Keluar</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside id="logo-sidebar" class="fixed top-0 left-0 z-20 w-64 h-screen pt-20 transition-transform -translate-x-full bg-white border-r border-gray-200 sm:translate-x-0" aria-label="Sidebar">
+      <div class="h-full px-3 pb-4 overflow-y-auto bg-white">
+        <ul class="space-y-2 font-medium">
+          <li><a href="#dashboard" class="nav-link flex items-center p-2 text-gray-900 rounded-lg hover:bg-gray-100"><span class="ml-3">Dashboard</span></a></li>
+          <li><a href="#posts" class="nav-link flex items-center p-2 text-gray-900 rounded-lg hover:bg-gray-100"><span class="ml-3">Posts</span></a></li>
+          <li><a href="#users" class="nav-link flex items-center p-2 text-gray-900 rounded-lg hover:bg-gray-100"><span class="ml-3">Users</span></a></li>
+          <li><a href="#comments" class="nav-link flex items-center p-2 text-gray-900 rounded-lg hover:bg-gray-100"><span class="ml-3">Comments</span></a></li>
+          <li><a href="#home-sections" class="nav-link flex items-center p-2 text-gray-900 rounded-lg hover:bg-gray-100"><span class="ml-3">Home Sections</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div class="p-4 sm:ml-64 mt-16">
+      <div id="dashboard" class="section grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white shadow rounded-lg p-4"><div class="text-sm text-gray-500">Posts</div><div id="stat-posts" class="text-3xl font-semibold">0</div></div>
+        <div class="bg-white shadow rounded-lg p-4"><div class="text-sm text-gray-500">Users</div><div id="stat-users" class="text-3xl font-semibold">0</div></div>
+        <div class="bg-white shadow rounded-lg p-4"><div class="text-sm text-gray-500">Comments</div><div id="stat-comments" class="text-3xl font-semibold">0</div></div>
+        <div class="bg-white shadow rounded-lg p-4"><div class="text-sm text-gray-500">Home Sections</div><div id="stat-sections" class="text-3xl font-semibold">0</div></div>
+      </div>
+
+      <div id="posts" class="section hidden">
+        <div class="bg-white shadow rounded-lg p-4">
+          <div class="flex items-center justify-between"><h2 class="text-lg font-semibold">Daftar Postingan</h2></div>
+          <ul id="posts-list" class="divide-y divide-gray-200"></ul>
+        </div>
+      </div>
+
+      <div id="users" class="section hidden">
+        <div class="bg-white shadow rounded-lg p-4">
+          <h2 class="text-lg font-semibold">Pengguna</h2>
+          <ul id="users-list" class="divide-y divide-gray-200"></ul>
+        </div>
+      </div>
+
+      <div id="comments" class="section hidden">
+        <div class="bg-white shadow rounded-lg p-4">
+          <h2 class="text-lg font-semibold">Komentar</h2>
+          <ul id="comments-list" class="divide-y divide-gray-200"></ul>
+        </div>
+      </div>
+
+      <div id="home-sections" class="section hidden">
+        <div class="bg-white shadow rounded-lg p-4">
+          <h2 class="text-lg font-semibold">Home Sections</h2>
+          <div id="sections-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Sidebar toggle for mobile
+      document.getElementById('sidebarToggle').addEventListener('click', function(){
+        const sb = document.getElementById('logo-sidebar');
+        sb.classList.toggle('-translate-x-full');
+      });
+
+      // Auth helpers
+      function getTokenFromQuery(){
+        const sp = new URLSearchParams(location.search);
+        return sp.get('token') || '';
+      }
+      function ensureToken(){
+        const fromQuery = getTokenFromQuery();
+        if (fromQuery) {
+          localStorage.setItem('token', fromQuery);
+          history.replaceState(null, '', location.pathname);
+        }
+        const token = localStorage.getItem('token');
+        if (!token) { location.href = '/admin/login'; return null; }
+        return token;
+      }
+      const token = ensureToken();
+      if (!token) { /* redirected */ }
+
+      const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (token || '') };
+
+      // Nav activation
+      function activate(id){
+        document.querySelectorAll('.section').forEach(el => el.classList.add('hidden'));
+        const sec = document.getElementById(id);
+        if (sec) sec.classList.remove('hidden');
+        document.querySelectorAll('.nav-link').forEach(a => {
+          const ok = a.getAttribute('href') === '#' + id;
+          a.classList.toggle('bg-gray-100', ok);
+        });
+      }
+      document.querySelectorAll('.nav-link').forEach(a => {
+        a.addEventListener('click', (e) => { e.preventDefault(); const id = a.getAttribute('href').substring(1); activate(id); });
+      });
+      activate('dashboard');
+
+      // Load user info
+      try {
+        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        const el = document.getElementById('userInfo');
+        if (u && u.email) el.textContent = u.name ? `${u.name} (${u.email})` : u.email;
+      } catch {}
+
+      // Logout
+      document.getElementById('btnLogout').addEventListener('click', () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        location.href = '/admin/login';
+      });
+
+      async function fetchJSON(url, opts){
+        const res = await fetch(url, opts || {});
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || 'Request failed');
+        return data;
+      }
+
+      // Load stats and lists
+      (async function(){
+        try {
+          const posts = await fetchJSON('/api/posts/admin', { headers });
+          document.getElementById('stat-posts').textContent = posts.length;
+          const ul = document.getElementById('posts-list');
+          ul.innerHTML = posts.map(p => `<li class=\"py-2\"><div class=\"text-gray-900\">${(p.title||'').replace(/</g,'&lt;')}</div><div class=\"text-xs text-gray-500\">${new Date(p.createdAt).toLocaleString()} • ${(p.status||'-')}</div></li>`).join('');
+        } catch {}
+        try {
+          const users = await fetchJSON('/api/users', { headers });
+          document.getElementById('stat-users').textContent = users.length;
+          const ul = document.getElementById('users-list');
+          ul.innerHTML = users.map(u => `<li class=\"py-2\">${(u.name||'-')} (${u.email}) • ${u.role}</li>`).join('');
+        } catch {}
+        try {
+          const comments = await fetchJSON('/api/comments', { headers });
+          document.getElementById('stat-comments').textContent = comments.length;
+          const ul = document.getElementById('comments-list');
+          ul.innerHTML = comments.map(c => `<li class=\"py-2\">${(c.content||'').replace(/</g,'&lt;')}</li>`).join('');
+        } catch {}
+        try {
+          const sections = await fetchJSON('/api/home-sections', { headers });
+          document.getElementById('stat-sections').textContent = sections.length || (Array.isArray(sections)?sections.length:0);
+          const container = document.getElementById('sections-list');
+          if (Array.isArray(sections)) {
+            container.innerHTML = sections.map(s => `<div class=\"p-3 border rounded\"><div class=\"font-medium\">${s.title||'Section'}</div><div class=\"text-sm text-gray-600\">${(s.content||'').replace(/</g,'&lt;')}</div></div>`).join('');
+          }
+        } catch {}
+      })();
+    </script>
+    <script src="https://unpkg.com/flowbite@2.5.2/dist/flowbite.min.js"></script>
+  </body>
+  </html>
